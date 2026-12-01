@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Pato Sport - Tienda Oficial</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="login-screen" class="login-container">
+    <div class="login-box">
+        <h2>LA PATO SPORT</h2>
+        <p style="color: var(--text-muted); margin-bottom: 20px;">Inicia sesión para entrar a la tienda</p>
+        <form id="login-form">
+            <div class="input-group">
+                <label>Usuario</label>
+                <input type="text" id="username" placeholder="Tu usuario" required>
+            </div>
+            <div class="input-group">
+                <label>Contraseña</label>
+                <input type="password" id="password" placeholder="••••••••" required>
+            </div>
+            <button type="submit" id="btn-login" class="btn">Entrar</button>
+        </form>
+    </div>
+</div>
+
+<div id="app-screen" class="app-container">
+    <header>
+        <div class="logo" onclick="cambiarVista('hub')">⚡LA PATO SPORT</div>
+        <div class="header-actions">
+            <button type="button" class="btn btn-secondary btn-small" onclick="cambiarVista('hub')">Inicio</button>
+            <button type="button" class="btn btn-secondary btn-small" onclick="toggleGraficasModal()">📊 Gráfica</button>
+            <div class="cart-btn-container">
+                <button type="button" class="btn btn-secondary btn-small" onclick="toggleCart()">🛒 Carrito <span id="cart-count" class="cart-count">0</span></button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section id="view-hub">
+            <h2 style="text-align: center; margin-bottom: 8px;">La Pato Sport</h2>
+            <p style="text-align: center; color: var(--text-muted);">Elige una sección para comenzar</p>
+
+            <div class="categories-grid">
+                <div class="category-card" onclick="cambiarVista('deportiva')">
+                    <img src="https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=600&q=80" alt="Ropa Deportiva">
+                    <div class="category-overlay">
+                        <h3>Ropa Deportiva</h3>
+                        <p>Equipamiento por deporte, tallas, precios y recomendaciones.</p>
+                    </div>
+                </div>
+
+                <div class="category-card" onclick="cambiarVista('ccp')">
+                    <img src="https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=600&q=80" alt="Cuidado con el Perro">
+                    <div class="category-overlay">
+                        <h3>Cuidado con el Perro</h3>
+                        <p>Marca mexicana dedicada: camisas, pantalones, chamarras y más.</p>
+                    </div>
+                </div>
+
+                <div class="category-card" onclick="cambiarVista('moda')">
+                    <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=600&q=80" alt="Ropa a la Moda">
+                    <div class="category-overlay">
+                        <h3>Ropa a la Moda</h3>
+                        <p>Estilo casual y urbano con prendas, tallas y precios.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 35px;">
+                <h3 style="margin-bottom: 12px;">Video Destacado</h3>
+                <div style="position: relative; width: 100%; max-width: 720px; padding-bottom: 40%; height: 0; overflow: hidden; border-radius: 10px; border: 1px solid #2a2e39;">
+                    <iframe id="youtube-video" src="" title="YouTube video player" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-sports" style="display: none;">
+            <button type="button" class="btn btn-secondary btn-small" style="margin-bottom: 15px;" onclick="cambiarVista('hub')">← Volver</button>
+            <h2 style="margin-bottom: 15px;">Ropa Deportiva</h2>
+
+            <div class="search-bar">
+                <input type="text" id="search-input-sports" placeholder="Buscar prendas deportivas..." onkeyup="filterProducts('sports')">
+            </div>
+
+            <div class="sports-nav">
+                <div class="sport-tab active" onclick="seleccionarDeporte('futbol', event)">Fútbol</div>
+                <div class="sport-tab" onclick="seleccionarDeporte('basketball', event)">Basketball</div>
+                <div class="sport-tab" onclick="seleccionarDeporte('running', event)">Running</div>
+                <div class="sport-tab" onclick="seleccionarDeporte('gym', event)">Gym / Fitness</div>
+                <div class="sport-tab" onclick="seleccionarDeporte('tenis', event)">Tenis</div>
+                <div class="sport-tab" onclick="seleccionarDeporte('natacion', event)">Natación</div>
+                <div class="sport-tab" onclick="seleccionarDeporte('ciclismo', event)">Ciclismo</div>
+            </div>
+
+            <div class="recommendation-box">
+                <h3 id="rec-title-sports">Recomendación Deportiva</h3>
+                <p id="rec-desc-sports" style="color: var(--text-muted); margin: 10px 0;">Cargando...</p>
+                <p style="font-size: 0.9rem; color: var(--accent);">¿Está bien esta recomendación o quieres modificar algo?</p>
+                <div class="rec-actions">
+                    <button type="button" class="btn btn-small" onclick="aceptarYAgregarRecomendacion('sports')">Está bien, agregar al carrito</button>
+                    <button type="button" class="btn btn-secondary btn-small" onclick="toggleEditarRecomendacion('sports')">Modificar recomendación</button>
+                    <button type="button" class="btn btn-secondary btn-small" onclick="generateAlternativeRecommendation('sports')">Cambiar sugerencia</button>
+                </div>
+                <div id="rec-edit-sports" class="rec-edit-panel">
+                    <input type="text" id="rec-input-prenda-sports" placeholder="Prenda">
+                    <input type="text" id="rec-input-talla-sports" placeholder="Talla o número (ej. CH, 26)">
+                    <input type="number" id="rec-input-precio-sports" placeholder="Precio">
+                    <button type="button" class="btn btn-small" onclick="guardarModificacionRecomendacion('sports')">Actualizar</button>
+                </div>
+            </div>
+
+            <h3>Artículos Disponibles</h3>
+            <br>
+            <div class="products-grid" id="products-container-sports"></div>
+        </section>
+
+        <section id="view-ccp" style="display: none;">
+            <button type="button" class="btn btn-secondary btn-small" style="margin-bottom: 15px;" onclick="cambiarVista('hub')">← Volver</button>
+            <h2 style="margin-bottom: 15px;">Cuidado con el Perro</h2>
+
+            <div class="search-bar">
+                <input type="text" id="search-input-ccp" placeholder="Buscar en Cuidado con el Perro..." onkeyup="filterProducts('ccp')">
+            </div>
+
+            <div class="sports-nav">
+                <div class="sport-tab active" onclick="seleccionarCcp('camisas', event)">Camisas</div>
+                <div class="sport-tab" onclick="seleccionarCcp('pantalones', event)">Pantalones</div>
+                <div class="sport-tab" onclick="seleccionarCcp('chamarras', event)">Chamarras y Sudaderas</div>
+            </div>
+
+            <div class="recommendation-box">
+                <h3 id="rec-title-ccp">Recomendación Cuidado con el Perro</h3>
+                <p id="rec-desc-ccp" style="color: var(--text-muted); margin: 10px 0;">Cargando...</p>
+                <p style="font-size: 0.9rem; color: var(--accent);">¿Está bien esta recomendación o quieres modificar algo?</p>
+                <div class="rec-actions">
+                    <button type="button" class="btn btn-small" onclick="aceptarYAgregarRecomendacion('ccp')">Está bien, agregar al carrito</button>
+                    <button type="button" class="btn btn-secondary btn-small" onclick="toggleEditarRecomendacion('ccp')">Modificar recomendación</button>
+                    <button type="button" class="btn btn-secondary btn-small" onclick="generateAlternativeRecommendation('ccp')">Cambiar sugerencia</button>
+                </div>
+                <div id="rec-edit-ccp" class="rec-edit-panel">
+                    <input type="text" id="rec-input-prenda-ccp" placeholder="Prenda">
+                    <input type="text" id="rec-input-talla-ccp" placeholder="Talla o número (ej. CH, 28)">
+                    <input type="number" id="rec-input-precio-ccp" placeholder="Precio">
+                    <button type="button" class="btn btn-small" onclick="guardarModificacionRecomendacion('ccp')">Actualizar</button>
+                </div>
+            </div>
+
+            <h3>Catálogo Cuidado con el Perro</h3>
+            <br>
+            <div class="products-grid" id="products-container-ccp"></div>
+        </section>
+
+        <section id="view-fashion" style="display: none;">
+            <button type="button" class="btn btn-secondary btn-small" style="margin-bottom: 15px;" onclick="cambiarVista('hub')">← Volver</button>
+            <h2 style="margin-bottom: 15px;">Ropa a la Moda</h2>
+
+            <div class="search-bar">
+                <input type="text" id="search-input-fashion" placeholder="Buscar ropa a la moda..." onkeyup="filterProducts('fashion')">
+            </div>
+
+            <div class="sports-nav">
+                <div class="sport-tab active" onclick="seleccionarModa('casual', event)">Casual Diario</div>
+                <div class="sport-tab" onclick="seleccionarModa('urbano', event)">Streetwear Urbano</div>
+            </div>
+
+            <div class="recommendation-box">
+                <h3 id="rec-title-fashion">Recomendación de Moda</h3>
+                <p id="rec-desc-fashion" style="color: var(--text-muted); margin: 10px 0;">Cargando...</p>
+                <p style="font-size: 0.9rem; color: var(--accent);">¿Está bien esta recomendación o quieres modificar algo?</p>
+                <div class="rec-actions">
+                    <button type="button" class="btn btn-small" onclick="aceptarYAgregarRecomendacion('fashion')">Está bien, agregar al carrito</button>
+                    <button type="button" class="btn btn-secondary btn-small" onclick="toggleEditarRecomendacion('fashion')">Modificar recomendación</button>
+                    <button type="button" class="btn btn-secondary btn-small" onclick="generateAlternativeRecommendation('fashion')">Cambiar sugerencia</button>
+                </div>
+                <div id="rec-edit-fashion" class="rec-edit-panel">
+                    <input type="text" id="rec-input-prenda-fashion" placeholder="Prenda">
+                    <input type="text" id="rec-input-talla-fashion" placeholder="Talla o número (ej. CH, 26)">
+                    <input type="number" id="rec-input-precio-fashion" placeholder="Precio">
+                    <button type="button" class="btn btn-small" onclick="guardarModificacionRecomendacion('fashion')">Actualizar</button>
+                </div>
+            </div>
+
+            <h3>Catálogo de Moda</h3>
+            <br>
+            <div class="products-grid" id="products-container-fashion"></div>
+        </section>
+    </main>
+</div>
+
+<div id="charts-modal" class="modal">
+    <div class="modal-content charts-white-box">
+        <h3>Ventas Totales: $<span id="chart-total-amount">0</span></h3>
+        <div id="chart-bars-total" class="simple-bar-chart"></div>
+
+        <h3 style="margin-top: 20px;">Reembolsos: $<span id="chart-refund-amount">0</span></h3>
+        <div id="chart-bars-refund" class="simple-bar-chart"></div>
+
+        <button type="button" class="btn btn-secondary btn-small" style="margin-top: 18px;" onclick="toggleGraficasModal()">Cerrar</button>
+    </div>
+</div>
+
+<div id="cart-modal" class="modal">
+    <div class="modal-content">
+        <h2>Carrito de Compras / Reembolsos</h2>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 5px;">Administra tus productos o solicita reembolso / reporta producto dañado.</p>
+        <br>
+        <div id="cart-items-container"></div>
+        <br>
+        <h3 style="text-align: right;">Total a Pagar: $<span id="cart-total">0.00</span></h3>
+        <br>
+        <div style="display: flex; gap: 10px;">
+            <button type="button" class="btn btn-secondary" onclick="toggleCart()">Cerrar</button>
+            <button type="button" class="btn" onclick="checkout()">Finalizar Compra</button>
+        </div>
+
+        <div class="orders-section">
+            <h3>Compras Realizadas</h3>
+            <div id="orders-history-container" style="margin-top: 10px;"></div>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+    const linkYouTube = "https://youtu.be/TnYCafYFTAk?si=2bqqlyrsdyJHJUif";
+    function convertirLink(url) {
+        let videoId = "";
+        if (url.includes("youtu.be/")) {
+            videoId = url.split("youtu.be/")[1].split("?")[0];
+        } else if (url.includes("watch?v=")) {
+            videoId = url.split("watch?v=")[1].split("&")[0];
+        }
+        return videoId ? `https://www.youtube.com/embed/${videoId}` : "";
+    }
+    const iframeYt = document.getElementById("youtube-video");
+    const embedUrl = convertirLink(linkYouTube);
+    if (iframeYt && embedUrl) {
+        iframeYt.src = embedUrl;
+    }
+</script>
+</body>
+</html>
