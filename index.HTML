@@ -32,6 +32,7 @@
         <div class="header-actions">
             <button type="button" class="btn btn-secondary btn-small" onclick="cambiarVista('hub')">Inicio</button>
             <button type="button" class="btn btn-secondary btn-small" onclick="toggleGraficasModal()">📊 Gráfica</button>
+            <button type="button" class="btn btn-secondary btn-small" onclick="toggleVentasModal()">📋 Ventas</button>
             <div class="cart-btn-container">
                 <button type="button" class="btn btn-secondary btn-small" onclick="toggleCart()">🛒 Carrito <span id="cart-count" class="cart-count">0</span></button>
             </div>
@@ -69,12 +70,32 @@
                 </div>
             </div>
 
-            <div style="margin-top: 35px;">
-                <h3 style="margin-bottom: 12px;">Video Destacado</h3>
-                <div style="position: relative; width: 100%; max-width: 720px; padding-bottom: 40%; height: 0; overflow: hidden; border-radius: 10px; border: 1px solid #2a2e39;">
-                    <iframe id="youtube-video" src="" title="YouTube video player" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+            <section id="ventas-registro-section" style="margin-top: 35px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
+                    <h3>Registro de Ventas</h3>
+                    <button type="button" class="btn btn-small" onclick="exportarVentasPDF()">Exportar Tabla a PDF</button>
                 </div>
-            </div>
+                <div id="tabla-ventas-pdf-area" class="sales-table-wrapper">
+                    <table id="sales-table" class="sales-table">
+                        <thead>
+                            <tr>
+                                <th>Folio</th>
+                                <th>Fecha</th>
+                                <th>Usuario</th>
+                                <th>Productos</th>
+                                <th>Talla</th>
+                                <th>Cantidad</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sales-table-body">
+                            <tr>
+                                <td colspan="7" style="text-align: center;">Aún no hay ventas registradas.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
         </section>
 
         <section id="view-sports" style="display: none;">
@@ -202,6 +223,36 @@
     </div>
 </div>
 
+<div id="sales-modal" class="modal">
+    <div class="modal-content sales-white-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <h2>Registro de Ventas</h2>
+            <button type="button" class="btn btn-small" onclick="exportarVentasPDF()">Exportar Tabla a PDF</button>
+        </div>
+        <div id="modal-tabla-ventas-pdf-area" class="sales-table-wrapper" style="margin-top: 15px;">
+            <table class="sales-table">
+                <thead>
+                    <tr>
+                        <th>Folio</th>
+                        <th>Fecha</th>
+                        <th>Usuario</th>
+                        <th>Productos</th>
+                        <th>Talla</th>
+                        <th>Cantidad</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody id="sales-modal-table-body">
+                    <tr>
+                        <td colspan="7" style="text-align: center;">Aún no hay ventas registradas.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <button type="button" class="btn btn-secondary btn-small" style="margin-top: 18px;" onclick="toggleVentasModal()">Cerrar</button>
+    </div>
+</div>
+
 <div id="cart-modal" class="modal">
     <div class="modal-content">
         <h2>Carrito de Compras / Reembolsos</h2>
@@ -224,22 +275,5 @@
 </div>
 
 <script src="script.js"></script>
-<script>
-    const linkYouTube = "https://youtu.be/TnYCafYFTAk?si=2bqqlyrsdyJHJUif";
-    function convertirLink(url) {
-        let videoId = "";
-        if (url.includes("youtu.be/")) {
-            videoId = url.split("youtu.be/")[1].split("?")[0];
-        } else if (url.includes("watch?v=")) {
-            videoId = url.split("watch?v=")[1].split("&")[0];
-        }
-        return videoId ? `https://www.youtube.com/embed/${videoId}` : "";
-    }
-    const iframeYt = document.getElementById("youtube-video");
-    const embedUrl = convertirLink(linkYouTube);
-    if (iframeYt && embedUrl) {
-        iframeYt.src = embedUrl;
-    }
-</script>
 </body>
 </html>
