@@ -151,8 +151,16 @@ let indexRecFashion = 0;
 
 let carritoCompras = [];
 let comprasRealizadas = [];
+let registroVentasTabla = [];
+let contadorFolioVenta = 1;
+let usuarioActivo = 'Cliente';
 
 function entrarTienda() {
+  let inputUser = document.getElementById('username');
+  if (inputUser && inputUser.value.trim()) {
+    usuarioActivo = inputUser.value.trim();
+  }
+
   let loginScreen = document.getElementById('login-screen');
   let appScreen = document.getElementById('app-screen');
   if (loginScreen) loginScreen.style.display = 'none';
@@ -162,6 +170,7 @@ function entrarTienda() {
   }
   cambiarVista('hub');
   renderizarGraficas();
+  renderizarTablaVentas();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -172,6 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
       entrarTienda();
     });
   }
+  renderizarTablaVentas();
 });
 
 function cambiarVista(vistaDestino) {
@@ -187,6 +197,7 @@ function cambiarVista(vistaDestino) {
 
   if (vistaDestino === 'hub' && vHub) {
     vHub.style.display = 'block';
+    renderizarTablaVentas();
   } else if (vistaDestino === 'deportiva' && vSports) {
     vSports.style.display = 'block';
     seleccionarDeporte('futbol');
@@ -519,30 +530,184 @@ function actualizarUIcarrito() {
   if (textoTotal) textoTotal.innerText = dineroTotal.toFixed(2);
 }
 
+function registrarVentaEnTabla(item, totalItem, fechaStr) {
+  let folio = `V-${String(contadorFolioVenta).padStart(4, '0')}`;
+  contadorFolioVenta += 1;
+
+  registroVentasTabla.push({
+    folio: folio,
+    fecha: fechaStr,
+    usuario: usuarioActivo,
+    producto: item.name,
+    talla: item.size,
+    cantidad: item.qty,
+    total: totalItem
+  });
+}
+
+function renderizarTablaVentas() {
+  let cuerpos = [
+    document.getElementById('sales-table-body'),
+    document.getElementById('sales-modal-table-body')
+  ];
+
+  let filasHtml = "";
+  if (registroVentasTabla.length === 0) {
+    filasHtml = `
+      <tr>
+        <td colspan="7" style="text-align: center;">Aún no hay ventas registradas.</td>
+      </tr>
+    `;
+  } else {
+    for (let i = 0; i < registroVentasTabla.length; i++) {
+      let v = registroVentasTabla[i];
+      filasHtml += `
+        <tr>
+          <td>${v.folio}</td>
+          <td>${v.fecha}</td>
+          <td>${v.usuario}</td>
+          <td>${v.producto}</td>
+          <td>${v.talla}</td>
+          <td>${v.cantidad}</td>
+          <td>$${v.total.toFixed(2)}</td>
+        </tr>
+      `;
+    }
+  }
+
+  cuerpos.forEach(tbody => {
+    if (tbody) tbody.innerHTML = filasHtml;
+  });
+}
+
+function exportarVentasPDF() {
+  let filas = "";
+  if (registroVentasTabla.length === 0) {
+    filas = `
+      <tr>
+        <td colspan="7" style="text-align: center; padding: 10px; border: 1px solid #000;">Aún no hay ventas registradas.</td>
+      </tr>
+    `;
+  } else {
+    let sumaGeneral = 0;
+    for (let i = 0; i < registroVentasTabla.length; i++) {
+      let v = registroVentasTabla[i];
+      sumaGeneral += v.total;
+      filas += `
+        <tr>
+          <td style="padding: 8px; border: 1px solid #000;">${v.folio}</td>
+          <td style="padding: 8px; border: 1px solid #000;">${v.fecha}</td>
+          <td style="padding: 8px; border: 1px solid #000;">${v.usuario}</td>
+          <td style="padding: 8px; border: 1px solid #000;">${v.producto}</td>
+          <td style="padding: 8px; border: 1px solid #000;">${v.talla}</td>
+          <td style="padding: 8px; border: 1px solid #000;">${v.cantidad}</td>
+          <td style="padding: 8px; border: 1px solid #000;">$${v.total.toFixed(2)}</td>
+        </tr>
+      `;
+    }
+    filas += `
+      <tr>
+        <td colspan="6" style="padding: 8px; border: 1px solid #000; text-align: right; font-weight: bold;">Total Ventas</td>
+        <td style="padding: 8px; border: 1px solid #000; font-weight: bold;">$${sumaGeneral.toFixed(2)}</td>
+      </tr>
+    `;
+  }
+
+  let ventanaPdf = window.open("", "_blank", "width=850,height=600");
+  if (!ventanaPdf) {
+    alert("Permite las ventanas emergentes para generar el PDF de la tabla.");
+    return;
+  }
+
+  ventanaPdf.document.write(`
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+      <meta charset="UTF-8">
+      <title>Registro de Ventas - PDF</title>
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          background: #ffffff;
+          color: #000000;
+          margin: 24px;
+        }
+        h2 {
+          margin-bottom: 14px;
+          font-size: 18px;
+        }
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 13px;
+        }
+        th {
+          background: #f2f2f2;
+          padding: 8px;
+          border: 1px solid #000;
+          text-align: left;
+        }
+      </style>
+    </head>
+    <body>
+      <h2>Registro de Ventas - La Pato Sport</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Folio</th>
+            <th>Fecha</th>
+            <th>Usuario</th>
+            <th>Productos</th>
+            <th>Talla</th>
+            <th>Cantidad</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${filas}
+        </tbody>
+      </table>
+      <script>
+        window.onload = function() {
+          window.print();
+        };
+      <\/script>
+    </body>
+    </html>
+  `);
+  ventanaPdf.document.close();
+}
+
 function checkout() {
   if (carritoCompras.length === 0) {
     alert("Sin artículos en el carrito.");
     return;
   }
 
+  let fechaActual = new Date().toLocaleString("es-MX");
   let totalCompra = 0;
+
   for (let i = 0; i < carritoCompras.length; i++) {
     let item = carritoCompras[i];
-    totalCompra += item.price * item.qty;
+    let subtotal = item.price * item.qty;
+    totalCompra += subtotal;
 
     comprasRealizadas.push({
       ...item,
       status: 'Comprado',
       note: 'Venta registrada en La Pato Sport'
     });
+
+    registrarVentaEnTabla(item, subtotal, fechaActual);
   }
 
   ventasTotalesSerie[ventasTotalesSerie.length - 1] += totalCompra;
   carritoCompras = [];
   actualizarUIcarrito();
   renderizarComprasRealizadas();
+  renderizarTablaVentas();
   renderizarGraficas();
-  alert("Compra registrada y reflejada en las gráficas.");
+  alert("Compra registrada en la tabla de ventas y reflejada en las gráficas.");
 }
 
 function procesarCompraRealizada(indexCompra, nuevoEstado) {
@@ -645,6 +810,17 @@ function toggleGraficasModal() {
     modal.style.display = 'none';
   } else {
     renderizarGraficas();
+    modal.style.display = 'flex';
+  }
+}
+
+function toggleVentasModal() {
+  let modal = document.getElementById('sales-modal');
+  if (!modal) return;
+  if (modal.style.display === 'flex') {
+    modal.style.display = 'none';
+  } else {
+    renderizarTablaVentas();
     modal.style.display = 'flex';
   }
 }
